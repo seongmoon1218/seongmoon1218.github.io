@@ -132,7 +132,7 @@ npm run build && npm start            # out/ 갱신 → http://localhost:4173
 - 새 에디션은 `public/data/editions/2026-12-27.json`(또는 새 주차 파일)로 저장되고, `index.json`·`latest-edition.json`이 자동 갱신됩니다. 시드 파일을 덮어쓰지 않고 주차별로 쌓입니다.
 - 옵션: `--force`(같은 주차 재생성) · `--week=YYYY-MM-DD` · `--dry-run`.
 - 한도: 대회 개발 트랙 등록 계정은 분 30 · 일 1,000 · 월 10,000건(2027-01-19까지; 일요일 KST는 분·일 기본값, 월만 상향). 기본 키는 분 10 · 일 100 · 월 1,000건. 클라이언트는 **429/503에서 `Retry-After`만큼 기다렸다가 최대 2회 재시도**하고, 401/403/400은 즉시 실패합니다. 오류 메시지·`code`·남은 한도 안내를 출력합니다.
-- 현재 상태(2026-12-28): 키 발급·검증 완료(지금은 기본 한도). 키는 vault `GENRANK_API_KEY` 와 GitHub Actions Secret `GRK_API_KEY` 에만 있고, 저장소 파일·문서·브라우저 번들에는 평문이 없습니다. 이 키로 만든 **live 2026-53 에디션**이 배포본입니다(§3).
+- 현재 상태(2026-12-28): 키 발급·검증 완료(지금은 기본 한도). 키는 vault `GENRANK_API_KEY` 에만 저장되어 있고 저장소·문서·브라우저 번들에 평문이 없습니다. 이 키로 만든 **live 2026-53 에디션**이 배포본입니다(§3). GitHub Actions Secret `GRK_API_KEY` 등록은 남은 1단계(등록 전까지 워크플로는 건너뛰기).
 
 ---
 
@@ -150,7 +150,7 @@ cron(매일 15:30 UTC = 00:30 KST) 또는 workflow_dispatch
   → GitHub Pages(main /docs)가 push를 감지해 자동 배포
 ```
 
-- 필요한 Secret은 **`GRK_API_KEY` 하나**뿐입니다. 키는 워크플로 YAML·저장소·브라우저 번들 어디에도 적지 않습니다. (2026-12-28 저장소 Settings → Secrets and variables → Actions 에 등록 완료 — 값은 vault 에서만 주입)
+- 필요한 Secret은 **`GRK_API_KEY` 하나**뿐입니다. 키는 워크플로 YAML·저장소·브라우저 번들 어디에도 적지 않습니다. — 저장소 Settings → Secrets and variables → Actions 에서 이름 `GRK_API_KEY` 로 한 번 등록하면 매주 자동 갱신이 켜집니다(값은 vault `GENRANK_API_KEY` 에서 복사하거나 `pickle://vault/secret/GENRANK_API_KEY` 카드로 열 수 있음). 등록 전까지 워크플로는 `::notice` 를 남기고 빌드 없이 종료합니다.
 - `workflow_dispatch` 입력: `force`, `week`, `dry_run`.
 - `.github/workflows/ci.yml`은 push/PR마다 `npm test` → `npm run typecheck` → `npm run build` → `out/index.html`에 “출처: GenRank.com” 존재 확인을 합니다(키 불필요).
 
@@ -279,8 +279,21 @@ projects/genrank-mock-exam/
 - [x] 빈 결과·느린 응답·API 오류 안내: 스크립트 오류 코드/재시도, 화면 `EditionUnavailable`·`EditionFreshness`(이번 주 에디션 미반영 안내).
 - [x] README에 무엇인지·실행 방법·쓴 API 경로.
 - [x] **GitHub 공개 저장소**: https://github.com/seongmoon1218/seongmoon1218.github.io (`main`) · **GitHub Pages 배포**: **https://seongmoon1218.github.io/** (`main /docs`, `.nojekyll`) · CI(`.github/workflows/ci.yml`)·주간 갱신(`update-edition.yml`) 활성.
-- [x] **GenRank API 키 발급 완료**(2026-12-28, Google 로그인 + 휴대전화 문자 인증 1회) → **live 2026-53 에디션** 생성·배포(`dataSource: "live"`). 키는 vault `GENRANK_API_KEY`·GitHub Actions Secret `GRK_API_KEY` 에만 저장.
-- [ ] 남은 것(사용자 진행): 시연 영상 업로드, 작품 최종 제출(1/11 23:59).
+- [x] **GenRank API 키 발급 완료**(2026-12-28, Google 로그인 + 휴대전화 문자 인증 1회) → **live 2026-53 에디션** 생성·배포(`dataSource: "live"`). 키는 vault `GENRANK_API_KEY` 에만 저장(채팅·로그·저장소 평문 0).
+- [ ] 남은 것: ① GitHub Actions Secret `GRK_API_KEY` 1회 등록(값 = vault `GENRANK_API_KEY`) ② 시연 영상 업로드 ③ 작품 최종 제출(1/11 23:59).
+
+### 공모전 제출 양식(개발 트랙) — 2027-01-11 23:59 마감
+
+| 제출 항목 | 채울 값 |
+|---|---|
+| 배포 주소 | **https://seongmoon1218.github.io/** |
+| GitHub 공개 저장소의 커밋 주소 | https://github.com/seongmoon1218/seongmoon1218.github.io/commit/ + 저장소의 최신 커밋 해시 |
+| 시연 영상 주소 | (사용자 촬영·업로드 — YouTube 등 공개) |
+| 작품 이름과 설명 | 「AI 추천 모의고사」 — GenRank.com 한국 지수로 매주 새로 출제되는 5문항·90초 OMR 모의고사 |
+
+- 예선 심사 기준: 배포 주소 열림 / 커밋 주소 열림 / 시연 영상 공개 / GenRank.com API 사용 / 화면에 “출처: GenRank.com”.
+- 심사(개발): 독창성 · 데이터의 새 쓰임 · 사용자와 문제 · 핵심 기능 · 디자인·만듦새 · 검색 노출 · GenRank.com 연결 · 안정성 · 확산 — AI 심사 60점 + 이재홍 대표 40점.
+- 확산 인기상 집계: **2027-01-15 18:00** (써 본 사람·알린 글/영상, 소개 게시물 최대 3개).
 
 ---
 

@@ -1,0 +1,99 @@
+name: Update weekly edition
+
+# GenRank.com 한국 지수는 매주 일요일 00:00(KST)에 새 에디션을 발표하고,
+# /runs 가 completed 를 보고하면 그 주 숫자는 확정된다.
+# 이 워크플로는 매일 한 번 /runs 만 확인해서(새 주가 없으면 API 1회로 끝)
+# 새 주차가 완료되면 5문항 에디션을 만들어 public/data/editions/ 에 커밋한다.
+# 커밋이 push 되면 정적 사이트 호스팅(Vercel·Cloudflare Pages·GitHub Pages 등)이 다시 빌드한다.
+#
+# 필요한 Secret: GRK_API_KEY (Settings → Secrets and variables → Actions)
+#   - 키는 여기(Secret)에만 둔다. 저장소 파일·브라우저·로그에 절대 넣지 않는다.
+#   - 키 발급: https://www.genrank.com/api-key (Google 로그인 + 문자 인증 1회, 무료)
+
+on:
+  schedule:
+    # 00:30 KST 매일 = 15:30 UTC 전날. (일요일 에디션은 일요일 낮에 완료되는 경우가 많아 매일 확인)
+    - cron: '30 15 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '이미 있는 주차도 다시 생성 (--force)'
+        type: boolean
+        default: false
+      week:
+        description: '특정 주차 week_start (YYYY-MM-DD, 비우면 최신 완료 주)'
+        type: string
+        default: ''
+      dry_run:
+        description: 'API만 호출하고 파일은 쓰지 않음 (--dry-run)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-edition
+  cancel-in-progress: false
+
+jobs:
+  fetch-edition:
+    name: Fetch new edition from GenRank API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12.0'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+
+      - name: Fetch edition (GenRank API v2)
+        env:
+          GRK_API_KEY: ${{ secrets.GRK_API_KEY }}
+          GENRANK_LANGUAGE: ko
+        run: |
+          ARGS=""
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ -n "${{ inputs.week }}" ]; then ARGS="$ARGS --week=${{ inputs.week }}"; fi
+          echo "args: $ARGS"
+          node --experimental-strip-types scripts/fetch-edition.mjs $ARGS
+
+      - name: Verify the new edition passes the schema + tests
+        run: |
+          npm test
+          npm run typecheck
+      - name: Rebuild the static site into docs/ (GitHub Pages: https://seongmoon1218.github.io/)
+        run: npm run build:pages
+        env:
+          NEXT_PUBLIC_SITE_URL: https://seongmoon1218.github.io
+
+      - name: Commit updated data (if changed)
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data docs
+          if git diff --cached --quiet; then
+            echo "No data change — nothing to commit."
+            exit 0
+          fi
+          WEEK=$(node -e "const e=require('./public/data/latest-edition.json');console.log(e.editionId+' '+e.weekStart)")
+          git commit -m "data: 제 ${WEEK}회 AI 추천 모의고사 에디션 (출처: GenRank.com)"
+          git push origin HEAD:main
+
+      # GitHub Pages 는 main 브랜치 /docs 폴더를 그대로 서빙한다(추가 배포 단계 없음).
+      # 데이터 변경이 없으면 커밋도 없다 → 사이트 변경 없음.
+
+
+

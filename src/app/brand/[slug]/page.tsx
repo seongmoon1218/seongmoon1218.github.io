@@ -12,9 +12,18 @@ export function generateStaticParams() {
   return loadAllBrands().map((b) => ({ slug: b.slug }));
 }
 
+/** Next.js 정적 export는 한글 dynamic param을 퍼센트 인코딩한 문자열로 넘겨준다 (예: %EB%B9%84…). 저장된 slug와 매칭하려면 디코딩한다. */
+function decodeSlug(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const brand = loadBrand(slug);
+  const { slug: rawSlug } = await params;
+  const brand = loadBrand(decodeSlug(rawSlug));
   if (!brand) return { title: '브랜드 | AI 추천 모의고사' };
   const answerCount = brand.editions.filter((e) => e.isAnswer).length;
   const first = brand.editions[0];
@@ -29,8 +38,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BrandPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const brand = loadBrand(slug);
+  const { slug: rawSlug } = await params;
+  const brand = loadBrand(decodeSlug(rawSlug));
   if (!brand) notFound();
 
   const answerCount = brand.editions.filter((e) => e.isAnswer).length;

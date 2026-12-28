@@ -92,8 +92,10 @@ describe('채점', () => {
   it('해설용 정보: 정답 보기와 내가 고른 보기를 돌려준다', () => {
     const r = gradeExam(edition, answersWithCorrect(4));
     const item = r.items[0];
-    expect(item.correctOption.brand).toBe('청정원');
-    expect(item.correctOption.score).toBe(91.5);
+    const q0 = edition.questions[0];
+    const correct0 = q0.options.find((o) => o.id === q0.answerOptionId)!;
+    expect(item.correctOption.brand).toBe(correct0.brand);
+    expect(item.correctOption.score).toBe(correct0.score);
     expect(item.selectedOption).not.toBeNull();
     expect(item.earned).toBe(20);
     expect(item.points).toBe(20);

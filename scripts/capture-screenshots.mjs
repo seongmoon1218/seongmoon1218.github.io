@@ -50,7 +50,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const homeHtml = fs.existsSync(path.join(outDir, 'index.html')) ? fs.readFileSync(path.join(outDir, 'index.html'), 'utf8') : '';
 check('out/index.html exists', homeHtml.length > 1000, `${homeHtml.length} bytes`);
 check('first HTML contains 출처: GenRank.com', homeHtml.includes('출처: GenRank.com'));
-check('first HTML contains question prompt', homeHtml.includes(edition.questions[0].prompt) || homeHtml.includes('소스 및 조미료'));
+check('first HTML contains question prompt', homeHtml.includes(edition.questions[0].prompt) || homeHtml.includes(edition.questions[0].categoryName));
 check('first HTML has meta description', /<meta name="description" content="[^"]{40,}"/.test(homeHtml));
 check('first HTML has og:image', homeHtml.includes('og:image') && homeHtml.includes('/og/og-cover.png'));
 check('first HTML has no noindex', !/noindex/i.test(homeHtml));
@@ -184,12 +184,20 @@ try {
   check('result: red pen O marks (4) and slash marks (1)', (await page.locator('.score-table .redpen--circle').count()) === 4 && (await page.locator('.score-table .redpen--slash').count()) === 1,
     `O=${await page.locator('.score-table .redpen--circle').count()} 빗금=${await page.locator('.score-table .redpen--slash').count()}`);
   check('result: 5 explanation cards', (await page.locator('.explain-card').count()) === 5);
-  check('result: explanation has 측정 주', resultText.includes('측정 주') && resultText.includes('측정 주 2026-12-27') || resultText.includes('2026-12-27 에디션'));
-  check('result: explanation has 인용 출처', resultText.includes('인용 출처') && resultText.includes('blog.naver.com'));
-  check('result: GenRank category link', (await page.locator('.explain-card a[href*="genrank.com/ko-kr/c/products-food-condiments"]').count()) > 0);
+  const citeDomain = edition.questions.map((q) => q.citation?.domain).find(Boolean) ?? '';
+  check('result: explanation has 측정 주', resultText.includes('측정 주') && (resultText.includes(`측정 주 ${edition.weekStart}`) || resultText.includes(`${edition.slug} 에디션`)));
+  check('result: explanation has 인용 출처', resultText.includes('인용 출처') && (!citeDomain || resultText.includes(citeDomain)));
+  check('result: GenRank category link', edition.questions[0].categoryKey
+    ? (await page.locator(`.explain-card a[href*="genrank.com/ko-kr/c/${edition.questions[0].categoryKey}"]`).count()) > 0
+    : true);
   check('result: notice 품질/판매 순위가 아닌 AI 추천 빈도 기준', resultText.includes('품질/판매 순위가 아닌 AI 추천 빈도 기준'));
   check('result: 출처: GenRank.com present', resultText.includes('출처: GenRank.com'));
-  check('result: sample badge shown honestly', resultText.includes('샘플 보기') && resultText.includes('샘플 예시'));
+  const hasSampleData = edition.questions.some((q) => q.hasSampleOptions || q.citation?.isSample);
+  if (hasSampleData) {
+    check('result: sample badge shown honestly', resultText.includes('샘플 보기') && resultText.includes('샘플 예시'));
+  } else {
+    check('result: live edition has no sample badges', !resultText.includes('샘플 보기') && !resultText.includes('샘플 예시'));
+  }
   check('result: 저장·공유 buttons', (await page.locator('.result-actions').getByRole('button', { name: /성적표 이미지 저장/ }).count()) === 1 && (await page.locator('.result-actions').getByRole('button', { name: '결과 링크 복사' }).count()) === 1);
   const resultOverflow = await overflowX(page);
   check('result (1440): no horizontal overflow', resultOverflow.scrollWidth <= resultOverflow.innerWidth + 1, JSON.stringify(resultOverflow));
@@ -214,7 +222,7 @@ try {
   await page.locator('.result-actions').getByRole('button', { name: '결과 링크 복사' }).click();
   await sleep(300);
   const copied = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
-  check('result: copied link has /result/?w=…&a=…', copied.includes('/result/?w=2026-12-27&a=') && copied.includes(ids.join('').replace(ids[2], wrongIds[2])), copied);
+  check('result: copied link has /result/?w=…&a=…', copied.includes(`/result/?w=${edition.slug}&a=`) && copied.includes(ids.join('').replace(ids[2], wrongIds[2])), copied);
   const toastText = await page.locator('.toast').innerText().catch(() => '');
   check('result: copy toast shown', /복사/.test(toastText), toastText);
 
@@ -240,18 +248,22 @@ try {
   check('archive: 출처: GenRank.com', archiveText.includes('출처: GenRank.com'));
   await page.screenshot({ path: path.join(docsShotsDir, 'archive-desktop.png') });
 
-  await page.goto(`${BASE}/category/products-food-condiments/`, { waitUntil: 'networkidle' });
+  const catQ = edition.questions.find((q) => q.categoryKey && q.categoryUrl) ?? edition.questions[0];
+  const catKey = catQ.categoryKey;
+  const answerOpt = catQ.options.find((o) => o.id === catQ.answerOptionId);
+  const answerScore = answerOpt?.score != null ? Number(answerOpt.score).toFixed(1) : null;
+  await page.goto(`${BASE}/category/${catKey}/`, { waitUntil: 'networkidle' });
   await sleep(300);
   const catText = await page.locator('body').innerText();
-  check('category: title and ranking', (await page.locator('h1').innerText()).includes('소스 및 조미료') && catText.includes('청정원') && catText.includes('91.5'));
-  check('category: GenRank category link', (await page.locator('a[href="https://www.genrank.com/ko-kr/c/products-food-condiments"]').count()) > 0);
+  check('category: title and ranking', (await page.locator('h1').innerText()).includes(catQ.categoryName) && catText.includes(answerOpt.brand) && (!answerScore || catText.includes(answerScore) || catText.includes(String(answerOpt.score))));
+  check('category: GenRank category link', (await page.locator(`a[href="${catQ.categoryUrl}"]`).count()) > 0);
   check('category: 출처: GenRank.com + notice', catText.includes('출처: GenRank.com') && catText.includes('품질/판매 순위가 아닌 AI 추천 빈도 기준'));
   await page.screenshot({ path: path.join(docsShotsDir, 'category-desktop.png') });
 
-  await page.goto(`${BASE}/brand/cheongjeongwon/`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/brand/${answerOpt.brandSlug}/`, { waitUntil: 'networkidle' });
   await sleep(300);
   const brandText = await page.locator('body').innerText();
-  check('brand: page for 청정원 with answer history', (await page.locator('h1').innerText()).includes('청정원') && brandText.includes('정답'));
+  check('brand: page for answer brand with answer history', (await page.locator('h1').innerText()).includes(answerOpt.brand) && brandText.includes('정답'));
   check('brand: 출처: GenRank.com', brandText.includes('출처: GenRank.com'));
 
   const notFound = await context.newPage();
@@ -343,7 +355,7 @@ try {
   check('mobile archive (390): no horizontal overflow', mArchiveOverflow.scrollWidth <= mArchiveOverflow.innerWidth + 1, JSON.stringify(mArchiveOverflow));
   await mobile.screenshot({ path: path.join(docsShotsDir, 'genrank-mobile-archive.png') });
 
-  await mobile.goto(`${BASE}/category/products-food-condiments/`, { waitUntil: 'networkidle' });
+  await mobile.goto(`${BASE}/category/${catKey}/`, { waitUntil: 'networkidle' });
   await sleep(250);
   const mCatOverflow = await overflowX(mobile);
   check('mobile category (390): no horizontal overflow', mCatOverflow.scrollWidth <= mCatOverflow.innerWidth + 1, JSON.stringify(mCatOverflow));
@@ -351,7 +363,7 @@ try {
 
   // 320px narrow phone sanity (README 접근성 점검표)
   await mobile.setViewportSize({ width: 320, height: 720 });
-  for (const route of ['/', '/exam/', `/result/?w=${edition.slug}&a=32413`, '/archive/', '/category/products-food-condiments/']) {
+  for (const route of ['/', '/exam/', `/result/?w=${edition.slug}&a=32413`, '/archive/', `/category/${catKey}/`]) {
     await mobile.goto(`${BASE}${route}`, { waitUntil: 'networkidle' });
     await sleep(300);
     const o = await overflowX(mobile);

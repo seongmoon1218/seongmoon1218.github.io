@@ -9,8 +9,8 @@
 | | |
 |---|---|
 | 스택 | Next.js 16.5 (App Router, `output: 'export'` 정적 Export) · TypeScript · React 19 · Vitest 5 · Playwright(로컬 스모크) |
-| 상태 | 라우트 7종 + 정적 페이지 29장 · 단위 테스트 **74개** · 스모크 체크 **74개** (콘솔 오류 0) |
-| 데이터 | `public/data/latest-edition.json` (시드: 2026-53주) → `GRK_API_KEY` 연결 시 GenRank API v2로 주간 자동 생성 |
+| 상태 | 라우트 7종 + 정적 페이지 32장(+404.html) · 단위 테스트 **75개** · 스모크 체크 **74개** (콘솔 오류 0) |
+| 데이터 | `public/data/latest-edition.json` — **제 2026-53회 live 에디션**(GenRank API v2로 2026-12-28 생성, `dataSource: "live"`) · 매주 자동 갱신(§6) |
 | **배포** | **https://seongmoon1218.github.io/** — GitHub Pages (`main` 브랜치 `/docs` 폴더 정적 서빙). 소스: https://github.com/seongmoon1218/seongmoon1218.github.io |
 | 라이선스 | MIT (글꼴은 SIL OFL 1.1 — `public/fonts/OFL-Nanum.txt`) |
 
@@ -56,32 +56,33 @@
 
 ---
 
-## 3. 데이터와 정직성 — 무엇이 검증값이고 무엇이 샘플인가
+## 3. 데이터와 정직성 — 배포 에디션은 GenRank API v2 실측 데이터
 
-`public/data/editions/2026-12-27.json` (제 2026-53회)은 **시드 에디션**입니다. 모든 숫자의 출처는 공식 GenRank.com 페이지를 2026-12-27 23:35~23:58 KST에 열람해 기록한 `documents/kr-high-prize-batch1-2027.md` §2-3·§2-9 입니다.
+배포 중인 `public/data/editions/2026-12-27.json`(제 2026-53회, 2026-12-27~2027-01-02, 방법론 v7.3)은 **2026-12-28 10:00 KST에 GenRank.com API v2**(`GRK_API_KEY=$GENRANK_API_KEY npm run fetch-edition -- --force`, 총 ~20회 호출)로 생성한 **live 에디션**(`dataSource: "live"`, `isDemo: false`)입니다. 숫자를 지어내지 않았고, 모든 보기·점수·인용 출처·카테고리 링크가 API 응답 값 그대로입니다.
 
-### 검증된 값 (그대로 사용, `verified: true`)
-
-| 항목 | 값 |
+| 항목 | 값 (2026-12-28 API 응답) |
 |---|---|
-| 에디션 | **2026-53주** · 에디션 2026-12-27 · 방법론 **v7.3** · AI 서비스 **6곳**(ChatGPT · 네이버 AI 브리핑 · 네이버 AI탭 · Claude · Gemini · 구글 AI 개요) |
-| 지수 규모 | 질문 **6,551** · 카테고리 **635** · 이번 주 답변 **39,167** |
-| 소스 및 조미료 (`products-food-condiments`) | 질문 8 · 브랜드 401 · **1위 청정원 91.5 / 2위 샘표 78.0 / 3위 참소스 74.1** · 원문 `https://www.genrank.com/ko-kr/c/products-food-condiments` |
-| 질문 “된장이나 고추장 맛있는 브랜드 추천해 줘” | 상위 3 = **청정원 · 해찬들 · 샘표** (순서대로 1·2·3위) |
-| 라면 및 간편식 | **1위 농심 신라면 120.2 / 2위 불닭볶음면 116.5** |
-| 커피 | **1위 스타벅스 79.2 / 2위 모모스커피 79.1** (차 0.1점) |
-| 편의점 | **1위 CU** (점수는 확인되지 않아 `score: null` → 화면에 “점수 미확인”) |
+| 에디션 | **2026-53주** · 에디션 2026-12-27 · 방법론 **v7.3** · AI 서비스 **6곳**(GPT-6 Luna · Naver AI Briefing · Claude Haiku 5.5 · Gemini 3.5 Flash-Lite · Google AI Overviews · Naver AI Tab) |
+| 지수 규모 | 카테고리 **657** · 질문 **3,313** · 이번 주 답변 **20,609** |
+| 이번 주 발견 | “이번 주 시험에 나온 5개 카테고리 중 1곳에서 1위가 지난주와 바뀌었습니다” · “가장 치열했던 속눈썹 및 반영구 — 1위 리앤채움의원(58.3)와 2위 티나스타일(58.2), 점수 차 0.1점” · “이번 주 AI 답변이 가장 많이 인용한 출처는 blog.naver.com (답변 6,294개)” |
 
-### 샘플 값 (숫자를 지어내지 않고 `isSample: true`·`score: null`로 표시)
+| # | 카테고리 (GenRank 원문 키) | 정답 = 1위 | 점수 | 2위 · 3위 · 4위 (점수) | 인용 출처 |
+|---|---|---|---|---|---|
+| 1 | 마스크팩 (`products-beauty-masks`) | 비플레인 녹두 모공 클레이 팩 | 70.5 | 이니스프리 수퍼 화산송이 모공 마스크(57.3) · 라네즈 워터 슬리핑 마스크(47.8) · 메디힐 티트리 에센셜 마스크(42.4) | hwahae.co.kr · 답변 10 |
+| 2 | 속눈썹 및 반영구 (`services-beauty-lashes`) | 리앤채움의원 | 58.3 | 티나스타일(58.2) · 결클리닉(54.7) · 라보떼래쉬(38.1) | blog.naver.com · 답변 10 |
+| 3 | 미스터리 및 스릴러 (`content-books-thriller`) | 용의자 X의 헌신 | 123.0 | 7년의 밤(116.0) · 홍학의 자리(95.7) · 그리고 아무도 없었다(84.0) | blog.naver.com · 답변 11 |
+| 4 | POS 및 리테일 소프트웨어 (`software-ecommerce-pos`) | 페이히어 | 200.3 | 토스플레이스(122.0) · 토스 포스(121.3) · 오케이포스(104.5) | blog.naver.com · 답변 11 |
+| 5 | 브랜드 (`orgs-brands`) | 애플 | 113.2 | 구글(102.5) · Samsung Electronics(77.1) · 무신사 스탠다드(60.8) | blog.naver.com · 답변 8 |
 
-| 항목 | 처리 |
-|---|---|
-| 오답 보기 8개 (해찬들 [카테고리 종합], 오뚜기 진라면, 안성탕면, 투썸플레이스, 이디야커피, GS25, 세븐일레븐, 이마트24, 참소스 [질문형]) | 실존 브랜드 이름이지만 **이번 주 순위는 확인되지 않음** → `verified: false`, `isSample: true`, `rank: null`, `score: null`, 이유 `note` 첨부. 시험 중에는 정답을 흘리지 않도록 표시하지 않고, **해설·카테고리·브랜드 페이지에서 `샘플 보기` 칩과 이유를 명시** |
-| 인용 출처 (`blog.naver.com · 답변 13개`) | GI 문서의 형식 예시를 그대로 **`샘플 예시`** 로 표시. “API로 생성한 에디션에서는 실제 인용 도메인이 표시됩니다” 안내 |
-| 카테고리 key가 확인되지 않은 4개(라면 및 간편식·커피·편의점·질문형 외) | `categoryUrl: null` → “GenRank.com 원문 주소 미확인, live 에디션에서 자동 연결” 안내. 로컬 `/category/seed-…/` 페이지는 동작 |
-| 에디션 표시 | `dataSource: "seed"`, `isDemo: true` → 홈·해설 상단·아카이브에 **`시드 에디션 · 샘플 보기 포함`** 칩 |
+- 정답 위치는 ①①③③③으로 흩어지고, 보기 순서는 시드 있는 셔플(`stableShuffle`)로 배치합니다.
+- 모든 문항의 보기는 `verified: true` · `isSample: false` · `rank` · `score` 를 갖고, 문항마다 `categoryUrl`(`https://www.genrank.com/ko-kr/c/…`)과 실제 `citation`(도메인·답변 수)이 붙습니다. 화면의 `GenRank.com에서 전체 순위 보기 →` 링크가 그 원문으로 이어집니다.
+- API 호출이 429(분당 한도)를 반환한 2건은 클라이언트가 `Retry-After`만큼 기다렸다가 재시도해 성공했습니다(기본 키 한도: 분 10 · 일 100 · 월 1,000건).
 
-모든 문항의 **정답은 검증된 1위**입니다(청정원 · 농심 신라면 · 스타벅스 · CU · 청정원). 정답 위치는 ③②①③④로 흩어져 있습니다.
+### 초기 시드 에디션 (보존 — `tests/fixtures/seed-edition-2026-53.json`)
+
+2026-12-27 밤 공식 GenRank.com 페이지를 사람이 열람해 기록한 초기 시드(청정원 · 농심 신라면 · 스타벅스 · CU · 청정원, `dataSource: "seed"`, `isDemo: true`)는 `tests/fixtures/seed-edition-2026-53.json`에 보존되어, 단위 테스트(`tests/edition.test.ts`)가 “숫자가 확인되지 않은 샘플 보기(`isSample: true`)에는 가짜 실측 수치가 없다(`verified: false`, `rank: null`, `score: null`, 이유 `note`)”는 정직성 규칙을 계속 검증합니다. 앱은 `dataSource`가 seed면 화면에 `시드 에디션 · 샘플 보기 포함` · `샘플 보기` · `샘플 예시` 칩을 표시하고, live면 칩 없이 API 실측값만 보여 줍니다.
+
+모든 문항의 **정답은 API가 보고한 1위**입니다.
 
 ---
 
@@ -131,6 +132,7 @@ npm run build && npm start            # out/ 갱신 → http://localhost:4173
 - 새 에디션은 `public/data/editions/2026-12-27.json`(또는 새 주차 파일)로 저장되고, `index.json`·`latest-edition.json`이 자동 갱신됩니다. 시드 파일을 덮어쓰지 않고 주차별로 쌓입니다.
 - 옵션: `--force`(같은 주차 재생성) · `--week=YYYY-MM-DD` · `--dry-run`.
 - 한도: 대회 개발 트랙 등록 계정은 분 30 · 일 1,000 · 월 10,000건(2027-01-19까지; 일요일 KST는 분·일 기본값, 월만 상향). 기본 키는 분 10 · 일 100 · 월 1,000건. 클라이언트는 **429/503에서 `Retry-After`만큼 기다렸다가 최대 2회 재시도**하고, 401/403/400은 즉시 실패합니다. 오류 메시지·`code`·남은 한도 안내를 출력합니다.
+- 현재 상태(2026-12-28): 키 발급·검증 완료(지금은 기본 한도). 키는 vault `GENRANK_API_KEY` 와 GitHub Actions Secret `GRK_API_KEY` 에만 있고, 저장소 파일·문서·브라우저 번들에는 평문이 없습니다. 이 키로 만든 **live 2026-53 에디션**이 배포본입니다(§3).
 
 ---
 
@@ -148,7 +150,7 @@ cron(매일 15:30 UTC = 00:30 KST) 또는 workflow_dispatch
   → GitHub Pages(main /docs)가 push를 감지해 자동 배포
 ```
 
-- 필요한 Secret은 **`GRK_API_KEY` 하나**뿐입니다. 키는 워크플로 YAML·저장소·브라우저 번들 어디에도 적지 않습니다.
+- 필요한 Secret은 **`GRK_API_KEY` 하나**뿐입니다. 키는 워크플로 YAML·저장소·브라우저 번들 어디에도 적지 않습니다. (2026-12-28 저장소 Settings → Secrets and variables → Actions 에 등록 완료 — 값은 vault 에서만 주입)
 - `workflow_dispatch` 입력: `force`, `week`, `dry_run`.
 - `.github/workflows/ci.yml`은 push/PR마다 `npm test` → `npm run typecheck` → `npm run build` → `out/index.html`에 “출처: GenRank.com” 존재 확인을 합니다(키 불필요).
 
@@ -214,6 +216,7 @@ projects/genrank-mock-exam/
 │  ├─ make-seed-edition.mjs    시드 에디션(2026-53) 생성 — 검증값·샘플 표시의 단일 원천
 │  ├─ fetch-edition.mjs        live 주간 에디션 생성기 (GRK_API_KEY)
 │  ├─ edition-files.mjs        data 파일 쓰기 + index/latest 재구성
+│  ├─ sync-pages-docs.mjs     out/ → docs/ 동기화 (GitHub Pages main /docs 배포)
 │  ├─ serve-out.mjs            out/ 정적 서버
 │  ├─ capture-screenshots.mjs  Playwright 스모크 + 스크린샷 + docs/smoke-report.json
 │  ├─ generate-og.mjs · og-template.html  OG 이미지 3종 생성
@@ -221,9 +224,9 @@ projects/genrank-mock-exam/
 │  ├─ data/latest-edition.json · data/editions/{2026-12-27,index}.json
 │  ├─ fonts/*.woff2 (나눔명조 400/700/800 · 나눔고딕 400/700 · 나눔손글씨 펜, 한글 전체 서브셋 ≈3.1MB)
 │  ├─ og/*.png · robots.txt
-├─ tests/  edition · grading · omr · timer · share · genrank-api (74 tests)
-├─ docs/   smoke-report.json · screenshots/
-└─ .github/workflows/  ci.yml · update-edition.yml (초안)
+├─ tests/  edition · grading · omr · timer · share · genrank-api (75 tests) · fixtures/seed-edition-2026-53.json (초기 시드 보존)
+├─ docs/   GitHub Pages 배포본(out/ 동기화) · .nojekyll · screenshots/ · smoke-report.json
+└─ .github/workflows/  ci.yml · update-edition.yml (활성)
 ```
 
 **핵심 설계**: `src/lib/genrank-api.ts` 하나에 ① 에디션 JSON 스키마와 런타임 검증(`parseEdition`), ② API v2 응답 파서 6종, ③ 재시도 클라이언트, ④ 주간 빌더, ⑤ 한국 주차 계산(일요일 00:00 KST 시작, “1월 1일이 든 주 = 1주차” → 2026-12-27 = **2026-53**)을 모았습니다. 상대 import가 없어 Next 번들·Vitest·`node --experimental-strip-types` 스크립트가 **같은 파일**을 그대로 씁니다.
@@ -234,13 +237,13 @@ projects/genrank-mock-exam/
 
 | 검증 | 결과 |
 |---|---|
-| `npm test` (Vitest) | **6 파일 · 74 테스트 통과** — 채점·등급 9, 에디션 스키마·주차·시드 정직성 23, OMR 9, 타이머 7, 공유 코드 7, API 파서·클라이언트 재시도·live 빌더 19 |
+| `npm test` (Vitest) | **6 파일 · 75 테스트 통과** — 채점·등급 9, 에디션 스키마·주차·시드 정직성 24, OMR 9, 타이머 7, 공유 코드 7, API 파서·클라이언트 재시도·live 빌더 19 |
 | `npm run typecheck` | 오류 0 (`tsc --noEmit`) |
-| `npm run build` | 성공 — 정적 페이지 **29장** (`/`, `/exam/`, `/exam/2026-12-27/`, `/result/`, `/archive/`, `/category/*` 4, `/brand/*` 16, `/_not-found`, `/sitemap.xml`, `/icon.svg`) |
+| `npm run build` | 성공 — 정적 페이지 **32장**(+`404.html`) (`/`, `/exam/`, `/exam/2026-12-27/`, `/result/`, `/archive/`, `/category/*` 5, `/brand/*` 20, `/_not-found`, `/sitemap.xml`, `/icon.svg`) |
 | `npm run capture` (Playwright, `out/` 로컬 서버) | **74/74 체크 통과** · 콘솔 오류 0 · page error 0 · 실패 요청 0 · `docs/smoke-report.json` |
 | 스크린샷 | `downloads/genrank-home.png` · `downloads/genrank-exam.png` · `downloads/genrank-result.png` (+ 캔버스 PNG `downloads/genrank-result-card.png`) · 모바일 `docs/screenshots/genrank-mobile-*.png` |
 
-스모크가 실제로 확인한 것(발췌): 첫 HTML에 “출처: GenRank.com”·문항·meta description·og:image 포함(noindex 없음) / 타이머 01:30 시작→감소 / 보기 2개 마킹 후 OMR 타원 2개 채워짐·자동으로 3번 문항 이동 / 5문항 제출 → `4 / 5`·`AI 눈치 2등급`·`80 / 100점`·빨간 O 4개·빗금 1개·해설 5장 / 캔버스 PNG 다운로드(≈220KB) / 결과 링크 복사 → 클립보드 URL `/result/?w=2026-12-27&a=32234` / 공유 링크 단독 채점(2/5) / **빈 답안 제출 확인 대화상자 → `계속 풀기` → 시계 95초 진행 → 자동 제출 → `0 / 5`·`시간 종료`·`5등급 알고 보면 김칫국`** / 아카이브·카테고리·브랜드·404 / 모바일 390px OMR 하단 시트(화면 하단 고정) 탭 마킹·접기 / 320·390px 가로 넘침 0.
+스모크가 실제로 확인한 것(발췌, live 2026-53 에디션 기준): 첫 HTML에 “출처: GenRank.com”·문항·meta description·og:image 포함(noindex 없음) / 타이머 01:30 시작→감소 / 보기 2개 마킹 후 OMR 타원 2개 채워짐·자동으로 3번 문항 이동 / 5문항 제출 → `4 / 5`·`AI 눈치 2등급`·`80 / 100점`·빨간 O 4개·빗금 1개·해설 5장 / 캔버스 PNG 다운로드(≈226KB) / 결과 링크 복사 → 클립보드 URL `/result/?w=2026-12-27&a=11133` / 공유 링크 단독 채점(`a=32413` → 1/5) / **빈 답안 제출 확인 대화상자 → `계속 풀기` → 시계 95초 진행 → 자동 제출 → `0 / 5`·`시간 종료`·`5등급 알고 보면 김칫국`** / 아카이브·카테고리(`products-beauty-masks`)·브랜드(`비플레인…`)·404 / 모바일 390px OMR 하단 시트(화면 하단 고정) 탭 마킹·접기 / 320·390px 가로 넘침 0.
 
 ---
 
@@ -272,11 +275,12 @@ projects/genrank-mock-exam/
 
 - [x] **예선 5조건 중 이 저장소가 맡는 것**: 화면에 **“출처: GenRank.com”** (모든 페이지 헤더·푸터·본문, 첫 HTML에 포함), **GenRank.com API 사용**(§7), 정적 HTML 본문 포함(SSG, noindex·robots 차단 없음), 페이지별 title·description·og:image, 브랜드·카테고리·질문별 주소.
 - [x] 데이터 옆 **측정 주**(2026-12-27 에디션)·방법론(v7.3) 표기, 데이터마다 **GenRank.com 페이지 링크**(카테고리 URL; 미확인 시 사유 안내).
-- [x] 응답 JSON 저장 + 새 주 자동 갱신(GitHub Actions 초안), **API 키 노출 0**(브라우저 번들·저장소·문서 어디에도 없음).
+- [x] 응답 JSON 저장 + 새 주 자동 갱신(GitHub Actions 활성), **API 키 노출 0**(브라우저 번들·저장소·문서 어디에도 없음).
 - [x] 빈 결과·느린 응답·API 오류 안내: 스크립트 오류 코드/재시도, 화면 `EditionUnavailable`·`EditionFreshness`(이번 주 에디션 미반영 안내).
 - [x] README에 무엇인지·실행 방법·쓴 API 경로.
 - [x] **GitHub 공개 저장소**: https://github.com/seongmoon1218/seongmoon1218.github.io (`main`) · **GitHub Pages 배포**: **https://seongmoon1218.github.io/** (`main /docs`, `.nojekyll`) · CI(`.github/workflows/ci.yml`)·주간 갱신(`update-edition.yml`) 활성.
-- [ ] 남은 것(사용자 진행): 시연 영상 업로드, 작품 최종 제출(1/11 23:59) — API 키(`GRK_API_KEY`) 발급 후 live 에디션 1회 생성·커밋.
+- [x] **GenRank API 키 발급 완료**(2026-12-28, Google 로그인 + 휴대전화 문자 인증 1회) → **live 2026-53 에디션** 생성·배포(`dataSource: "live"`). 키는 vault `GENRANK_API_KEY`·GitHub Actions Secret `GRK_API_KEY` 에만 저장.
+- [ ] 남은 것(사용자 진행): 시연 영상 업로드, 작품 최종 제출(1/11 23:59).
 
 ---
 

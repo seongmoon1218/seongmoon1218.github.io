@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27T15:10:55.621Z",
+  "updatedAt": "2026-12-28T01:01:01.713Z",
   "editions": [
     {
       "slug": "2026-12-27",
@@ -9,27 +9,31 @@
       "weekEnd": "2027-01-02",
       "koreanWeekLabel": "2026년 12월 넷째 주",
       "editionDate": "2026-12-27",
-      "methodologyVersion": "v7.3",
-      "dataSource": "seed",
-      "isDemo": true,
+      "methodologyVersion": "7.3",
+      "dataSource": "live",
+      "isDemo": false,
       "questionCount": 5,
-      "headline": "가장 치열했던 커피 — 1위 스타벅스(79.2)와 2위 모모스커피(79.1), 점수 차 0.1점",
+      "headline": "이번 주 시험에 나온 5개 카테고리 중 1곳에서 1위가 지난주와 바뀌었습니다",
       "categories": [
         {
-          "key": "products-food-condiments",
-          "name": "소스 및 조미료"
+          "key": "products-beauty-masks",
+          "name": "마스크팩"
         },
         {
-          "key": "seed-ramen-convenience",
-          "name": "라면 및 간편식"
+          "key": "services-beauty-lashes",
+          "name": "속눈썹 및 반영구"
         },
         {
-          "key": "seed-coffee",
-          "name": "커피"
+          "key": "content-books-thriller",
+          "name": "미스터리 및 스릴러"
         },
         {
-          "key": "seed-convenience-store",
-          "name": "편의점"
+          "key": "software-ecommerce-pos",
+          "name": "POS 및 리테일 소프트웨어"
+        },
+        {
+          "key": "orgs-brands",
+          "name": "브랜드"
         }
       ]
     }

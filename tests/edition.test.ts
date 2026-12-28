@@ -21,6 +21,8 @@ import {
 const root = process.cwd();
 const latestJson = JSON.parse(fs.readFileSync(path.join(root, 'public/data/latest-edition.json'), 'utf8'));
 const indexJson = JSON.parse(fs.readFileSync(path.join(root, 'public/data/editions/index.json'), 'utf8'));
+// 초기 수동 검증 시드 에디션 (2026-53주) — 배포 에디션이 API live 로 갱신된 뒤에도 시드의 정직성 규칙을 계속 검증한다.
+const seedJson = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/seed-edition-2026-53.json'), 'utf8'));
 
 describe('주차 계산 (GenRank 주: 일요일 00:00 KST 시작)', () => {
   it('날짜의 주 시작 일요일(KST)을 구한다', () => {
@@ -65,8 +67,8 @@ describe('주차 계산 (GenRank 주: 일요일 00:00 KST 시작)', () => {
   });
 });
 
-describe('시드 에디션 (2026-53주) 검증', () => {
-  const edition = parseEdition(latestJson);
+describe('시드 에디션 (2026-53주) 검증 — 초기 수동 검증본(fixture)', () => {
+  const edition = parseEdition(seedJson);
 
   it('스키마를 통과하고 5문항·90초 기준의 메타를 갖는다', () => {
     expect(edition.editionId).toBe('2026-53');
@@ -160,14 +162,45 @@ describe('시드 에디션 (2026-53주) 검증', () => {
     const answerIds = edition.questions.map((q) => q.answerOptionId);
     expect(new Set(answerIds).size).toBeGreaterThan(1);
   });
+});
+
+describe('배포 최신 에디션 (public/data/latest-edition.json) 검증', () => {
+  const edition = parseEdition(latestJson);
 
   it('아카이브 인덱스와 latest-edition이 같은 에디션을 가리킨다', () => {
     const index = parseEditionIndex(indexJson);
     expect(index.editions.length).toBeGreaterThanOrEqual(1);
     expect(index.editions[0].slug).toBe(edition.slug);
-    expect(index.editions[0].editionId).toBe('2026-53');
-    expect(index.editions[0].questionCount).toBe(5);
+    expect(index.editions[0].editionId).toBe(edition.editionId);
+    expect(index.editions[0].questionCount).toBe(edition.questions.length);
     expect(buildIndexEntry(edition)).toEqual(index.editions[0]);
+  });
+
+  it('GenRank API v2 live 에디션이면 모든 보기·인용·카테고리 링크가 실측값이다', () => {
+    if (edition.dataSource !== 'live') return; // 초기 시드 상태에서도 통과
+    expect(edition.isDemo).toBe(false);
+    expect(edition.source.attribution).toBe(GENRANK_ATTRIBUTION);
+    expect(edition.stats.verified).toBe(true);
+    expect(edition.stats.aiServices).toHaveLength(6);
+    if (edition.editionId === '2026-53') {
+      // 2026-12-28 API 생성 시점의 서버 값 (응답 JSON 그대로)
+      expect(edition.stats.categoryCount).toBe(657);
+      expect(edition.stats.questionCount).toBe(3313);
+      expect(edition.stats.answerCount).toBe(20609);
+    }
+    for (const q of edition.questions) {
+      expect(q.options).toHaveLength(4);
+      expect(q.hasSampleOptions).toBe(false);
+      const answer = q.options.find((o) => o.id === q.answerOptionId)!;
+      expect(answer.rank).toBe(1);
+      expect(answer.verified).toBe(true);
+      expect(answer.isSample).toBe(false);
+      expect(answer.score).not.toBeNull();
+      expect(q.options.every((o) => o.verified && !o.isSample && o.rank !== null && o.score !== null)).toBe(true);
+      expect(q.citation?.isSample).toBe(false);
+      expect(q.citation?.domain).toBeTruthy();
+      expect(q.categoryUrl).toMatch(/^https:\/\/www\.genrank\.com\/ko-kr\/c\//);
+    }
   });
 });
 

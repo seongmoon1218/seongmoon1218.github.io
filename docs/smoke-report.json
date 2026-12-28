@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-27T15:10:17.142Z",
+  "generatedAt": "2026-12-28T01:04:34.885Z",
   "base": "http://localhost:4173",
   "checks": [
     {
       "name": "out/index.html exists",
       "ok": true,
-      "detail": "27585 bytes"
+      "detail": "27936 bytes"
     },
     {
       "name": "first HTML contains 출처: GenRank.com",
@@ -178,7 +178,7 @@
       "detail": ""
     },
     {
-      "name": "result: sample badge shown honestly",
+      "name": "result: live edition has no sample badges",
       "ok": true,
       "detail": ""
     },
@@ -195,12 +195,12 @@
     {
       "name": "result: canvas PNG downloaded",
       "ok": true,
-      "detail": "genrank-mock-exam-2026-53-4of5.png (220184 bytes)"
+      "detail": "genrank-mock-exam-2026-53-4of5.png (226435 bytes)"
     },
     {
       "name": "result: copied link has /result/?w=…&a=…",
       "ok": true,
-      "detail": "http://localhost:4173/result/?w=2026-12-27&a=32234"
+      "detail": "http://localhost:4173/result/?w=2026-12-27&a=11133"
     },
     {
       "name": "result: copy toast shown",
@@ -215,7 +215,7 @@
     {
       "name": "shared result: graded from URL code",
       "ok": true,
-      "detail": "expected 2/5"
+      "detail": "expected 1/5"
     },
     {
       "name": "shared result: no 공유된 답안 nickname",
@@ -248,7 +248,7 @@
       "detail": ""
     },
     {
-      "name": "brand: page for 청정원 with answer history",
+      "name": "brand: page for answer brand with answer history",
       "ok": true,
       "detail": ""
     },
@@ -353,7 +353,7 @@
       "detail": "{\"scrollWidth\":320,\"innerWidth\":320}"
     },
     {
-      "name": "narrow 320: /category/products-food-condiments/ no horizontal overflow",
+      "name": "narrow 320: /category/products-beauty-masks/ no horizontal overflow",
       "ok": true,
       "detail": "{\"scrollWidth\":320,\"innerWidth\":320}"
     },

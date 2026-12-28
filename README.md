@@ -11,6 +11,7 @@
 | 스택 | Next.js 16.5 (App Router, `output: 'export'` 정적 Export) · TypeScript · React 19 · Vitest 5 · Playwright(로컬 스모크) |
 | 상태 | 라우트 7종 + 정적 페이지 29장 · 단위 테스트 **74개** · 스모크 체크 **74개** (콘솔 오류 0) |
 | 데이터 | `public/data/latest-edition.json` (시드: 2026-53주) → `GRK_API_KEY` 연결 시 GenRank API v2로 주간 자동 생성 |
+| **배포** | **https://seongmoon1218.github.io/** — GitHub Pages (`main` 브랜치 `/docs` 폴더 정적 서빙). 소스: https://github.com/seongmoon1218/seongmoon1218.github.io |
 | 라이선스 | MIT (글꼴은 SIL OFL 1.1 — `public/fonts/OFL-Nanum.txt`) |
 
 ---
@@ -94,6 +95,7 @@ npm run dev                      # 개발 서버 http://localhost:3000
 npm test                         # Vitest 단위 테스트 74개
 npm run typecheck                # tsc --noEmit
 npm run build                    # 정적 Export → out/ (29장)
+NEXT_PUBLIC_SITE_URL=https://seongmoon1218.github.io npm run build:pages   # 빌드 → docs/ 동기화 (GitHub Pages 배포용)
 npm start                        # out/ 정적 서버 http://localhost:4173
 npm run capture                  # 로컬 스모크 + 스크린샷(Playwright, 먼저 npm run build)
 
@@ -132,7 +134,7 @@ npm run build && npm start            # out/ 갱신 → http://localhost:4173
 
 ---
 
-## 6. 매주 자동 갱신 (GitHub Actions 초안: `.github/workflows/update-edition.yml`)
+## 6. 매주 자동 갱신 (GitHub Actions: `.github/workflows/update-edition.yml`)
 
 ```
 cron(매일 15:30 UTC = 00:30 KST) 또는 workflow_dispatch
@@ -141,8 +143,9 @@ cron(매일 15:30 UTC = 00:30 KST) 또는 workflow_dispatch
        · GET /runs → 최신 completed 주가 디스크의 최신 주와 같으면 그대로 종료(변경 0)
        · 새 주면 5문항 에디션 생성 → public/data/editions/{week_start}.json + index.json + latest-edition.json
   → npm test && npm run typecheck 로 스키마·빌드 검증
-  → public/data 변경분만 커밋: "data: 제 {회차}회 AI 추천 모의고사 에디션 (출처: GenRank.com)" → main push
-  → 호스팅(Vercel·Cloudflare Pages 등)이 push를 감지해 정적 재빌드 (GitHub Pages면 deploy 단계 추가)
+  → `NEXT_PUBLIC_SITE_URL=https://seongmoon1218.github.io npm run build:pages` 로 docs/ 재빌드
+  → public/data + docs 변경분 커밋: "data: 제 {회차}회 AI 추천 모의고사 에디션 (출처: GenRank.com)" → main push
+  → GitHub Pages(main /docs)가 push를 감지해 자동 배포
 ```
 
 - 필요한 Secret은 **`GRK_API_KEY` 하나**뿐입니다. 키는 워크플로 YAML·저장소·브라우저 번들 어디에도 적지 않습니다.
@@ -272,7 +275,8 @@ projects/genrank-mock-exam/
 - [x] 응답 JSON 저장 + 새 주 자동 갱신(GitHub Actions 초안), **API 키 노출 0**(브라우저 번들·저장소·문서 어디에도 없음).
 - [x] 빈 결과·느린 응답·API 오류 안내: 스크립트 오류 코드/재시도, 화면 `EditionUnavailable`·`EditionFreshness`(이번 주 에디션 미반영 안내).
 - [x] README에 무엇인지·실행 방법·쓴 API 경로.
-- [ ] 남은 것(이 작업 범위 밖 — 사용자가 진행): GitHub 공개 저장소 생성·push, 배포 주소 확보, 시연 영상 업로드, 작품 최종 제출(1/11 23:59).
+- [x] **GitHub 공개 저장소**: https://github.com/seongmoon1218/seongmoon1218.github.io (`main`) · **GitHub Pages 배포**: **https://seongmoon1218.github.io/** (`main /docs`, `.nojekyll`) · CI(`.github/workflows/ci.yml`)·주간 갱신(`update-edition.yml`) 활성.
+- [ ] 남은 것(사용자 진행): 시연 영상 업로드, 작품 최종 제출(1/11 23:59) — API 키(`GRK_API_KEY`) 발급 후 live 에디션 1회 생성·커밋.
 
 ---
 

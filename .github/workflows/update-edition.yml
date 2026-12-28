@@ -73,7 +73,7 @@ jobs:
         run: |
           npm test
           npm run typecheck
-      - name: Rebuild the static site into docs/ (GitHub Pages: https://seongmoon1218.github.io/)
+      - name: "Rebuild the static site into docs/ (GitHub Pages: https://seongmoon1218.github.io/)"
         run: npm run build:pages
         env:
           NEXT_PUBLIC_SITE_URL: https://seongmoon1218.github.io

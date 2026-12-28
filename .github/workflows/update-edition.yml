@@ -58,10 +58,16 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
       - name: Fetch edition (GenRank API v2)
+        id: fetch
         env:
           GRK_API_KEY: ${{ secrets.GRK_API_KEY }}
           GENRANK_LANGUAGE: ko
         run: |
+          if [ -z "$GRK_API_KEY" ]; then
+            echo "::notice::GRK_API_KEY secret is not configured — skipping the weekly edition update."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           ARGS=""
           if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then ARGS="$ARGS --dry-run"; fi
@@ -70,16 +76,18 @@ jobs:
           node --experimental-strip-types scripts/fetch-edition.mjs $ARGS
 
       - name: Verify the new edition passes the schema + tests
+        if: steps.fetch.outputs.skip != 'true'
         run: |
           npm test
           npm run typecheck
       - name: "Rebuild the static site into docs/ (GitHub Pages: https://seongmoon1218.github.io/)"
+        if: steps.fetch.outputs.skip != 'true'
         run: npm run build:pages
         env:
           NEXT_PUBLIC_SITE_URL: https://seongmoon1218.github.io
 
       - name: Commit updated data (if changed)
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ inputs.dry_run != true && steps.fetch.outputs.skip != 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -96,4 +104,4 @@ jobs:
       # 데이터 변경이 없으면 커밋도 없다 → 사이트 변경 없음.
 
 
-
+          

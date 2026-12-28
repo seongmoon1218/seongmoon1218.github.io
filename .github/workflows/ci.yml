@@ -46,7 +46,7 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL || 'http://localhost:4173' }}
 
-      - name: Smoke — first HTML carries 출처: GenRank.com (no API key needed)
+      - name: "Smoke — first HTML carries 출처: GenRank.com (no API key needed)"
         run: |
           test -f out/index.html
           grep -q "출처: GenRank.com" out/index.html

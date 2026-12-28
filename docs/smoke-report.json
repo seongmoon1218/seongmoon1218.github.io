@@ -1,0 +1,390 @@
+{
+  "generatedAt": "2026-12-27T15:10:17.142Z",
+  "base": "http://localhost:4173",
+  "checks": [
+    {
+      "name": "out/index.html exists",
+      "ok": true,
+      "detail": "27585 bytes"
+    },
+    {
+      "name": "first HTML contains 출처: GenRank.com",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first HTML contains question prompt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first HTML has meta description",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first HTML has og:image",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "first HTML has no noindex",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "out/robots.txt exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "out/sitemap.xml exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "out/og/og-cover.png exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "out/data/latest-edition.json exists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: 출처: GenRank.com badge visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: 수험표 + 제 2026-53회",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: 종목 안내 5문항·90초·4지선다",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: 응시 시작 button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: notice 품질/판매 순위 아님",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "home: title contains 제 2026-53회",
+      "ok": true,
+      "detail": "제 2026-53회 AI 추천 모의고사 — 이번 주 AI 6곳이 가장 많이 추천한 브랜드는? | 출처: GenRank.com"
+    },
+    {
+      "name": "home (1440): no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440}"
+    },
+    {
+      "name": "exam: 90s timer starts near 01:30",
+      "ok": true,
+      "detail": "01:30"
+    },
+    {
+      "name": "exam: timer counts down",
+      "ok": true,
+      "detail": "01:30 → 01:28"
+    },
+    {
+      "name": "exam: OMR sheet present with 5 rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exam: 4 options for current question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exam: source text on exam page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exam: OMR ovals filled after 2 answers",
+      "ok": true,
+      "detail": "2 filled"
+    },
+    {
+      "name": "exam: auto-advanced to question 3",
+      "ok": true,
+      "detail": "3 / 5"
+    },
+    {
+      "name": "exam: all 5 OMR ovals marked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: 4 / 5 hand score",
+      "ok": true,
+      "detail": "4 / 5"
+    },
+    {
+      "name": "result: AI 눈치 2등급 · AI 눈치 상",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: 80 / 100점",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: red pen O marks (4) and slash marks (1)",
+      "ok": true,
+      "detail": "O=4 빗금=1"
+    },
+    {
+      "name": "result: 5 explanation cards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: explanation has 측정 주",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: explanation has 인용 출처",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: GenRank category link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: notice 품질/판매 순위가 아닌 AI 추천 빈도 기준",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: 출처: GenRank.com present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: sample badge shown honestly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result: 저장·공유 buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "result (1440): no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":1440,\"innerWidth\":1440}"
+    },
+    {
+      "name": "result: canvas PNG downloaded",
+      "ok": true,
+      "detail": "genrank-mock-exam-2026-53-4of5.png (220184 bytes)"
+    },
+    {
+      "name": "result: copied link has /result/?w=…&a=…",
+      "ok": true,
+      "detail": "http://localhost:4173/result/?w=2026-12-27&a=32234"
+    },
+    {
+      "name": "result: copy toast shown",
+      "ok": true,
+      "detail": "결과 링크를 복사했습니다. 친구에게 붙여넣어 보세요."
+    },
+    {
+      "name": "shared result: banner shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "shared result: graded from URL code",
+      "ok": true,
+      "detail": "expected 2/5"
+    },
+    {
+      "name": "shared result: no 공유된 답안 nickname",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "archive: edition card listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "archive: 출처: GenRank.com",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "category: title and ranking",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "category: GenRank category link",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "category: 출처: GenRank.com + notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand: page for 청정원 with answer history",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "brand: 출처: GenRank.com",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "404: unknown category returns 404 page",
+      "ok": true,
+      "detail": "status 404"
+    },
+    {
+      "name": "exam: empty submit opens confirm dialog",
+      "ok": true,
+      "detail": "제출 확인 답안을 제출할까요? 아직 5문항이 비어 있습니다. 빈칸은 오답으로 채점됩니다. 계속 풀기 그대로 제출"
+    },
+    {
+      "name": "exam: 계속 풀기 closes dialog",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "exam: auto-submit at 90s shows 기록 in result",
+      "ok": true,
+      "detail": "result page"
+    },
+    {
+      "name": "exam: empty answers → 0 / 5 · 5등급 알고 보면 김칫국",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile home (390): no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "mobile exam (390): no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "mobile exam: OMR sheet is a bottom panel",
+      "ok": true,
+      "detail": "{\"x\":0,\"y\":515.15625,\"width\":390,\"height\":328.84375}"
+    },
+    {
+      "name": "mobile exam: OMR oval tap fills it",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile exam: option tap selects option",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile exam: timer visible",
+      "ok": true,
+      "detail": "01:29"
+    },
+    {
+      "name": "mobile exam: OMR sheet collapses",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile result (390): no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "mobile archive (390): no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "mobile category (390): no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":390,\"innerWidth\":390}"
+    },
+    {
+      "name": "narrow 320: / no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":320,\"innerWidth\":320}"
+    },
+    {
+      "name": "narrow 320: /exam/ no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":320,\"innerWidth\":320}"
+    },
+    {
+      "name": "narrow 320: /result/?w=2026-12-27&a=32413 no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":320,\"innerWidth\":320}"
+    },
+    {
+      "name": "narrow 320: /archive/ no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":320,\"innerWidth\":320}"
+    },
+    {
+      "name": "narrow 320: /category/products-food-condiments/ no horizontal overflow",
+      "ok": true,
+      "detail": "{\"scrollWidth\":320,\"innerWidth\":320}"
+    },
+    {
+      "name": "console errors = 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "page errors = 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed requests = 0",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "screenshots": {
+    "home": "/workspace/downloads/genrank-home.png",
+    "exam": "/workspace/downloads/genrank-exam.png",
+    "result": "/workspace/downloads/genrank-result.png",
+    "resultCard": "/workspace/downloads/genrank-result-card.png"
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": [],
+  "summary": {
+    "total": 74,
+    "passed": 74,
+    "failed": 0
+  }
+}

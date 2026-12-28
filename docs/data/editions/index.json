@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-27T15:10:55.621Z",
+  "editions": [
+    {
+      "slug": "2026-12-27",
+      "editionId": "2026-53",
+      "weekStart": "2026-12-27",
+      "weekEnd": "2027-01-02",
+      "koreanWeekLabel": "2026년 12월 넷째 주",
+      "editionDate": "2026-12-27",
+      "methodologyVersion": "v7.3",
+      "dataSource": "seed",
+      "isDemo": true,
+      "questionCount": 5,
+      "headline": "가장 치열했던 커피 — 1위 스타벅스(79.2)와 2위 모모스커피(79.1), 점수 차 0.1점",
+      "categories": [
+        {
+          "key": "products-food-condiments",
+          "name": "소스 및 조미료"
+        },
+        {
+          "key": "seed-ramen-convenience",
+          "name": "라면 및 간편식"
+        },
+        {
+          "key": "seed-coffee",
+          "name": "커피"
+        },
+        {
+          "key": "seed-convenience-store",
+          "name": "편의점"
+        }
+      ]
+    }
+  ]
+}

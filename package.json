@@ -1,0 +1,35 @@
+{
+  "name": "genrank-mock-exam",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI 추천 모의고사 — 이번 주 GenRank.com 데이터로 매주 출제되는 5문항 90초 AI 눈치 모의고사 (OMR 답안지 · 빨간 펜 채점 · 성적표)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "build:pages": "next build && node scripts/sync-pages-docs.mjs",
+    "start": "node scripts/serve-out.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "seed": "node --experimental-strip-types scripts/make-seed-edition.mjs",
+    "fetch-edition": "node --experimental-strip-types scripts/fetch-edition.mjs",
+    "capture": "node scripts/capture-screenshots.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "playwright": "^1.66.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

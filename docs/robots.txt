@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# AI 추천 모의고사 — 출처: GenRank.com
+# Sitemap is generated at /sitemap.xml (see src/app/sitemap.ts).

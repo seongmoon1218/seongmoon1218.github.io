@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>AI 추천 모의고사 — OG card source</title>
+<style>
+  @font-face { font-family: 'Nanum Myeongjo'; font-weight: 400; src: url('../public/fonts/NanumMyeongjo-Regular.woff2') format('woff2'); }
+  @font-face { font-family: 'Nanum Myeongjo'; font-weight: 700; src: url('../public/fonts/NanumMyeongjo-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Nanum Myeongjo'; font-weight: 800; src: url('../public/fonts/NanumMyeongjo-ExtraBold.woff2') format('woff2'); }
+  @font-face { font-family: 'Nanum Gothic'; font-weight: 400; src: url('../public/fonts/NanumGothic-Regular.woff2') format('woff2'); }
+  @font-face { font-family: 'Nanum Gothic'; font-weight: 700; src: url('../public/fonts/NanumGothic-Bold.woff2') format('woff2'); }
+  @font-face { font-family: 'Nanum Pen Script'; font-weight: 400; src: url('../public/fonts/NanumPenScript-Regular.woff2') format('woff2'); }
+
+  :root {
+    --desk: #e7dfca; --paper: #fbf7ec; --paper-2: #f4eedd; --ink: #1c1b17; --ink-soft: #4a463a; --ink-faint: #7c7562;
+    --rule: #c8bea4; --red: #c1262c; --red-deep: #9e1a20;
+    --serif: 'Nanum Myeongjo', serif; --sans: 'Nanum Gothic', sans-serif; --hand: 'Nanum Pen Script', cursive;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: var(--desk); background-image: repeating-linear-gradient(0deg, rgba(110,92,52,.05) 0 1px, transparent 1px 4px);
+    font-family: var(--sans); color: var(--ink); position: relative;
+  }
+  .card { display: none; position: absolute; inset: 0; padding: 34px; }
+  body[data-variant="cover"] #cover,
+  body[data-variant="exam"] #exam,
+  body[data-variant="result"] #result { display: block; }
+  .paper {
+    background-color: var(--paper); background-image: radial-gradient(rgba(66,54,30,.05) .7px, transparent .9px); background-size: 5px 5px;
+    border: 1px solid var(--rule); border-radius: 3px; box-shadow: 0 18px 36px -26px rgba(52,42,20,.6);
+  }
+  .badge { display: inline-block; font-weight: 700; font-size: 19px; padding: 3px 13px; border: 2px solid var(--ink); border-radius: 2px; background: var(--paper); letter-spacing: .01em; }
+  .chip-sample { display: inline-block; font-size: 14px; font-weight: 700; padding: 1px 8px; border: 1.5px solid var(--red); color: var(--red-deep); background: rgba(193,38,44,.08); border-radius: 2px; }
+
+  /* ---------- cover ---------- */
+  #cover .frame { position: relative; width: 100%; height: 100%; padding: 40px 52px 30px; display: grid; grid-template-columns: 1fr 270px; grid-template-rows: 1fr auto; gap: 12px 34px; border: 2px solid var(--ink); }
+  #cover .main { grid-column: 1; grid-row: 1; min-width: 0; }
+  #cover .kicker { font-size: 20px; font-weight: 700; color: var(--red-deep); letter-spacing: .04em; }
+  #cover h1 { font-family: var(--serif); font-weight: 800; font-size: 88px; line-height: 1.06; letter-spacing: -.02em; margin-top: 4px; }
+  #cover .lead { font-family: var(--serif); font-weight: 700; font-size: 28px; line-height: 1.4; margin-top: 12px; color: var(--ink-soft); }
+  #cover .specs { display: flex; gap: 0; margin-top: 18px; border-top: 2.5px solid var(--ink); border-bottom: 1px solid var(--rule); }
+  #cover .specs div { padding: 8px 20px 8px 0; margin-right: 20px; border-right: 1px solid var(--rule); }
+  #cover .specs div:last-child { border-right: 0; }
+  #cover .specs strong { display: block; font-family: var(--serif); font-weight: 800; font-size: 30px; line-height: 1.15; }
+  #cover .specs span { font-size: 15px; color: var(--ink-faint); }
+  #cover .bottom { grid-column: 1; grid-row: 2; display: flex; align-items: center; justify-content: space-between; }
+  #cover .stamp { width: 132px; height: 132px; border: 4px solid var(--red); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--red); transform: rotate(-8deg); font-family: var(--serif); font-weight: 800; line-height: 1.05; text-align: center; }
+  #cover .stamp .big { font-size: 38px; }
+  #cover .stamp .small { font-size: 15px; letter-spacing: .06em; }
+  #cover .stub { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1.5px solid var(--ink); background: var(--paper); padding: 18px 10px; }
+  #cover .stub .no { font-family: var(--serif); font-weight: 800; font-size: 30px; letter-spacing: .06em; }
+  #cover .barcode { width: 180px; height: 120px; border: 1.5px solid var(--ink); background-image: repeating-linear-gradient(0deg, var(--ink) 0 4px, transparent 4px 8px, var(--ink) 8px 10px, transparent 10px 15px, var(--ink) 15px 20px, transparent 20px 24px); background-clip: content-box; padding: 0 10px; }
+  #cover .stub .cap { font-size: 15px; color: var(--ink-faint); text-align: center; line-height: 1.5; }
+
+  /* ---------- exam ---------- */
+  #exam .grid { display: grid; grid-template-columns: 1.45fr .9fr; gap: 24px; height: 100%; }
+  #exam .qpaper { padding: 26px 32px; display: flex; flex-direction: column; }
+  #exam .phead { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 3px solid var(--ink); padding-bottom: 8px; font-family: var(--serif); font-weight: 800; font-size: 21px; }
+  #exam .phead small { font-family: var(--sans); font-weight: 400; font-size: 15px; color: var(--ink-soft); }
+  #exam .qmeta { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+  #exam .qno { width: 46px; height: 46px; border: 2px solid var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 800; font-size: 26px; }
+  #exam .qcat { font-family: var(--serif); font-weight: 700; font-size: 20px; border: 2px solid var(--ink); background: var(--paper-2); padding: 2px 12px; }
+  #exam .prompt { font-family: var(--serif); font-weight: 800; font-size: 33px; line-height: 1.4; margin-top: 16px; letter-spacing: -.015em; }
+  #exam .options { margin-top: 18px; border-top: 2px solid var(--ink); }
+  #exam .opt { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px dashed var(--rule); font-family: var(--serif); font-weight: 700; font-size: 25px; }
+  #exam .opt .n { font-size: 30px; }
+  #exam .opt.sel { background: rgba(28,27,23,.06); box-shadow: inset 5px 0 0 var(--ink); padding-left: 12px; }
+  #exam .opt .mark { margin-left: auto; font-family: var(--sans); font-weight: 700; font-size: 15px; }
+  #exam .side { display: flex; flex-direction: column; gap: 16px; }
+  #exam .timer { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border: 2px solid var(--ink); background: var(--paper); }
+  #exam .timer .lbl { font-size: 16px; color: var(--ink-faint); }
+  #exam .timer .clock { font-weight: 700; font-size: 50px; font-variant-numeric: tabular-nums; }
+  #exam .omr { padding: 16px 18px; border: 2px solid var(--ink); background: var(--paper); flex: 1; }
+  #exam .omr h3 { font-family: var(--serif); font-weight: 800; font-size: 26px; letter-spacing: .22em; border-bottom: 2px solid var(--ink); padding-bottom: 6px; display: flex; justify-content: space-between; align-items: baseline; }
+  #exam .omr h3 small { font-family: var(--sans); font-size: 14px; letter-spacing: 0; font-weight: 700; color: var(--ink-soft); }
+  #exam .orow { display: grid; grid-template-columns: 40px repeat(4, 1fr); align-items: center; padding: 5px 4px; }
+  #exam .orow.head { font-family: var(--serif); font-weight: 700; font-size: 20px; text-align: center; border-bottom: 1.5px solid var(--ink); margin-top: 8px; }
+  #exam .orow.cur { background: rgba(193,38,44,.08); box-shadow: inset 3px 0 0 var(--red); }
+  #exam .orow .num { font-family: var(--serif); font-weight: 800; font-size: 21px; text-align: center; }
+  #exam .oval { width: 46px; height: 28px; border: 2.5px solid var(--ink); border-radius: 50%; margin: 0 auto; }
+  #exam .oval.fill { background: var(--ink); box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 20px var(--ink); }
+
+  /* ---------- result ---------- */
+  #result .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; height: 100%; }
+  #result .score { padding: 22px 26px; border: 2px solid var(--ink); display: flex; flex-direction: column; }
+  #result .shead { text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+  #result .shead .org { font-size: 13px; font-weight: 700; letter-spacing: .24em; color: var(--ink-soft); }
+  #result .shead h2 { font-family: var(--serif); font-weight: 800; font-size: 44px; letter-spacing: .3em; text-indent: .3em; line-height: 1.2; }
+  #result .shead .sub { font-size: 14px; color: var(--ink-soft); }
+  #result .hand { font-family: var(--hand); color: var(--red); font-size: 170px; line-height: .95; transform: rotate(-3deg); display: inline-block; margin: 6px 0 0 4px; }
+  #result .hero { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+  #result .pts { font-family: var(--serif); font-weight: 700; font-size: 20px; color: var(--ink-soft); }
+  #result .stamp { border: 4px solid var(--red); outline: 1.5px solid var(--red); outline-offset: -8px; padding: 6px 16px 8px; transform: rotate(-3deg); color: var(--red); text-align: center; }
+  #result .stamp .l { font-size: 12px; font-weight: 700; letter-spacing: .2em; }
+  #result .stamp .r { font-family: var(--serif); font-weight: 800; font-size: 30px; line-height: 1.15; }
+  #result .stamp .t { font-family: var(--hand); font-size: 34px; line-height: 1.05; }
+  #result .marks { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 14px; }
+  #result .mark { text-align: center; font-family: var(--serif); font-weight: 700; font-size: 16px; color: var(--ink-soft); }
+  #result .mark svg { display: block; margin: 4px auto 2px; }
+  #result .mark .b { font-size: 17px; color: var(--ink); }
+  #result .sfoot { margin-top: auto; border-top: 2px solid var(--ink); padding-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 700; }
+  #result .right { display: flex; flex-direction: column; gap: 18px; }
+  #result .exp { padding: 20px 24px; flex: 1; }
+  #result .exp h3 { font-family: var(--serif); font-weight: 800; font-size: 28px; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
+  #result .exp .row { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px dashed var(--rule); font-family: var(--serif); font-size: 21px; }
+  #result .exp .row b { font-weight: 800; }
+  #result .exp .row .lbl { font-family: var(--sans); font-size: 14px; font-weight: 700; color: var(--ink-faint); border: 1px solid var(--rule); padding: 1px 8px; }
+  #result .exp .note { margin-top: 10px; font-size: 16px; font-weight: 700; color: var(--red-deep); }
+  #result .exp .small { margin-top: 4px; font-size: 14px; color: var(--ink-faint); }
+</style>
+</head>
+<body data-variant="cover">
+  <!-- ============ cover ============ -->
+  <section class="card" id="cover">
+    <div class="frame paper">
+      <div class="main">
+        <p class="kicker">매주 일요일 새 시험지 · 제 2026-53회 · 측정 주 2026-12-27</p>
+        <h1>AI 추천<br/>모의고사</h1>
+        <p class="lead">이번 주, AI 6곳이 가장 많이 추천한 브랜드는?</p>
+        <div class="specs">
+          <div><strong>5문항</strong><span>각 20점 · 100점</span></div>
+          <div><strong>90초</strong><span>제한 시간</span></div>
+          <div><strong>4지선다</strong><span>OMR 답안지</span></div>
+          <div><strong>빨간 펜</strong><span>성적표 · 해설</span></div>
+        </div>
+      </div>
+      <div class="stub">
+        <div class="no">수험표</div>
+        <div class="barcode"></div>
+        <div class="no">202653-0001</div>
+        <div class="cap">컴퓨터용 사인펜을<br/>준비하십시오</div>
+      </div>
+      <div class="bottom">
+        <span class="badge">출처: GenRank.com</span>
+        <div class="stamp"><span class="small">AI 눈치</span><span class="big">1~5</span><span class="small">등급</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ exam ============ -->
+  <section class="card" id="exam">
+    <div class="grid">
+      <div class="qpaper paper">
+        <div class="phead"><span>문제지 · 제 2026-53회</span><small>AI 추천 영역 · 각 20점 · 1 / 5</small></div>
+        <div class="qmeta"><span class="qno">1</span><span class="qcat">소스 및 조미료</span></div>
+        <div class="prompt">이번 주 AI 6곳이 ‘소스 및 조미료’에서 가장 많이 이름을 올린 브랜드는?</div>
+        <div class="options">
+          <div class="opt"><span class="n">①</span><span>샘표</span></div>
+          <div class="opt sel"><span class="n">③</span><span>청정원</span><span class="mark">● 마킹됨</span></div>
+          <div class="opt"><span class="n">②</span><span>해찬들</span></div>
+          <div class="opt"><span class="n">④</span><span>참소스</span></div>
+        </div>
+      </div>
+      <div class="side">
+        <div class="timer"><span class="lbl">남은 시간</span><span class="clock">01:17</span></div>
+        <div class="omr">
+          <h3>답안지 <small>마킹 2 / 5</small></h3>
+          <div class="orow head"><span class="num">문항</span><span>①</span><span>②</span><span>③</span><span>④</span></div>
+          <div class="orow"><span class="num">1</span><span class="oval"></span><span class="oval"></span><span class="oval fill"></span><span class="oval"></span></div>
+          <div class="orow"><span class="num">2</span><span class="oval"></span><span class="oval fill"></span><span class="oval"></span><span class="oval"></span></div>
+          <div class="orow cur"><span class="num">3</span><span class="oval"></span><span class="oval"></span><span class="oval"></span><span class="oval"></span></div>
+          <div class="orow"><span class="num">4</span><span class="oval"></span><span class="oval"></span><span class="oval"></span><span class="oval"></span></div>
+          <div class="orow"><span class="num">5</span><span class="oval"></span><span class="oval"></span><span class="oval"></span><span class="oval"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ result ============ -->
+  <section class="card" id="result">
+    <div class="grid">
+      <div class="score paper">
+        <div class="shead">
+          <div class="org">AI 추천 모의고사</div>
+          <h2>성 적 표</h2>
+          <div class="sub">제 2026-53회 · 2026년 12월 넷째 주 · 측정 주 2026-12-27</div>
+        </div>
+        <div class="hero">
+          <span class="hand">4 / 5</span>
+          <div style="text-align:right">
+            <div class="pts"><b style="font-size:34px;color:#1c1b17">80</b> / 100점</div>
+            <div class="stamp"><div class="l">AI 눈치 등급</div><div class="r">2등급</div><div class="t">AI 눈치 상</div></div>
+          </div>
+        </div>
+        <div class="marks">
+          <div class="mark">1<svg width="46" height="46" viewBox="0 0 44 44"><path d="M25.5 5.6 C14.8 3.9 5.6 11.4 5.2 21.8 C4.8 32.6 13.4 39.4 23.4 39.1 C33.8 38.8 40.1 30.6 38.7 21.6 C37.5 13.6 31.4 8.2 23.2 7.6" fill="none" stroke="#c1262c" stroke-width="3.4" stroke-linecap="round"/></svg><div class="b">청정원</div></div>
+          <div class="mark">2<svg width="46" height="46" viewBox="0 0 44 44"><path d="M25.5 5.6 C14.8 3.9 5.6 11.4 5.2 21.8 C4.8 32.6 13.4 39.4 23.4 39.1 C33.8 38.8 40.1 30.6 38.7 21.6 C37.5 13.6 31.4 8.2 23.2 7.6" fill="none" stroke="#c1262c" stroke-width="3.4" stroke-linecap="round"/></svg><div class="b">농심 신라면</div></div>
+          <div class="mark">3<svg width="46" height="46" viewBox="0 0 44 44"><path d="M9.5 8.2 L35.2 36.6" fill="none" stroke="#c1262c" stroke-width="3.6" stroke-linecap="round"/><path d="M28.4 7.2 L8.8 36.2" fill="none" stroke="#c1262c" stroke-width="3.4" stroke-linecap="round"/></svg><div class="b">스타벅스</div></div>
+          <div class="mark">4<svg width="46" height="46" viewBox="0 0 44 44"><path d="M25.5 5.6 C14.8 3.9 5.6 11.4 5.2 21.8 C4.8 32.6 13.4 39.4 23.4 39.1 C33.8 38.8 40.1 30.6 38.7 21.6 C37.5 13.6 31.4 8.2 23.2 7.6" fill="none" stroke="#c1262c" stroke-width="3.4" stroke-linecap="round"/></svg><div class="b">CU</div></div>
+          <div class="mark">5<svg width="46" height="46" viewBox="0 0 44 44"><path d="M25.5 5.6 C14.8 3.9 5.6 11.4 5.2 21.8 C4.8 32.6 13.4 39.4 23.4 39.1 C33.8 38.8 40.1 30.6 38.7 21.6 C37.5 13.6 31.4 8.2 23.2 7.6" fill="none" stroke="#c1262c" stroke-width="3.4" stroke-linecap="round"/></svg><div class="b">청정원</div></div>
+        </div>
+        <div class="sfoot"><span>출처: GenRank.com</span><span style="font-weight:400;font-size:13px">품질/판매 순위가 아닌 AI 추천 빈도 기준</span></div>
+      </div>
+      <div class="right">
+        <div class="exp paper">
+          <h3>해설 · 오답노트</h3>
+          <div class="row"><span class="lbl">정답</span><b>③ 청정원</b><span style="font-size:16px;color:#7c7562">GenRank 점수 91.5 · 1위</span></div>
+          <div class="row"><span class="lbl">내 답</span><span>① 샘표</span><span style="font-size:16px;color:#9e1a20">빗금 오답</span></div>
+          <div class="row"><span class="lbl">인용 출처</span><span>blog.naver.com</span><span class="chip-sample">샘플 예시</span></div>
+          <div class="row"><span class="lbl">측정 주</span><span>2026-12-27 에디션 · v7.3</span></div>
+          <div class="note">※ 품질/판매 순위가 아닌 AI 추천 빈도 기준입니다.</div>
+          <div class="small">GenRank.com에서 전체 순위 보기 → · 이 카테고리 페이지 →</div>
+        </div>
+        <div class="exp paper" style="flex:0;padding:14px 24px">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-family:var(--serif);font-weight:800;font-size:22px">
+            <span>AI 눈치 2등급 · 80점</span><span class="badge">출처: GenRank.com</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const v = location.hash.replace('#', '') || 'cover';
+    document.body.setAttribute('data-variant', ['cover', 'exam', 'result'].includes(v) ? v : 'cover');
+    window.__ogReady = document.fonts.ready.then(() => true);
+  </script>
+</body>
+</html>
